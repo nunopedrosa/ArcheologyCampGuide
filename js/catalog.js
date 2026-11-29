@@ -176,7 +176,7 @@
     ['seed.roman.sample', '14', '14'],
     ['seed.mayan.title', 'Mayan numerals', 'Algarismos maias'],
     ['seed.mayan.sample', '14', '14'],
-    ['back.thanks', 'Thank you for coming to my party!', 'Obrigado por terem vindo!'],
+    ['back.thanks', 'Thank you for coming to my party!', 'Obrigada por terem vindo!'],
     ['seed.glyph.sample.nz', 'DIG', 'SOL'],
     ['seed.morse.title.letters', 'Morse letters', 'Letras em Morse'],
     ['seed.morse.title.digits', 'Morse numbers', 'Números em Morse'],

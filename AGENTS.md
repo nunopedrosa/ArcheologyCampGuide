@@ -22,7 +22,7 @@ The repository folder stays `ArcheologyCampGuide`. English says Archaeology. Por
 - The Court of the Lions page prints `images/court-of-lions.png` turned 90 degrees clockwise, black lines on a white ground. The starter leaves it out. A saved booklet that has never had that page, and has no `lionsKept` flag, still receives one before the site rules.
 - `booklet.paper` is `white`, `sand`, or `sky`. Missing means white. Every page, including the blanks, uses that colour. The pages list changes it.
 - Settings can put `images/laura.png` (from `images/LauraExploradora2D.png`) in the top right of every page except the cover and the back cover, including the blank pages. It starts off. The PDF keeps the transparent ground.
-- The back cover has no page number. It prints Laura centered, at half the page width, and `images/Belzoni_sign.png` below her. The sign board carries “Thank you for coming to my party!” in English and “Obrigada por terem vindo!” in Portuguese. The message is fixed, not a field.
+- The back cover has no page number. It prints Laura centered, at half the page width, and `images/Belzoni_sign.png` below her. The sign board carries the `thanks` field. Until it is edited, the seed `back.thanks` reads “Thank you for coming to my party!” in English and “Obrigada por terem vindo!” in Portuguese. A saved back cover with no `thanks` field receives that seed.
 - Each A4 side holds four A6 pages (105 × 148 mm) and a 1 mm cut gap. Pages are not scaled.
 - Sheet `s` uses page step `4s`: front `N-k, 1+k, N-2-k, 3+k` and back `2+k, N-1-k, 4+k, N-3-k`, with `k = 4s`. A step of 2 repeats pages after the first sheet, so it is not used.
 - Print help: duplex, flip on the long edge, cut the gap, fold each half on the vertical centre, tuck the lower half into the upper half, and tuck later sheets inside earlier ones.
@@ -53,7 +53,7 @@ A new maze is a seeded pyramid. Sizes are 9×10, 18×20 (about 4× paths), or 27
 
 - English and European Portuguese. Settings gear, then the flag language select. Same select in Settings.
 - Safari 12 syntax only. No optional chaining, nullish coalescing, `replaceAll`, `Object.fromEntries`, `Array.prototype.at`, or `File.text()`.
-- Version `1.3.2` is in `version.js`, `sw.js`, and the `?v=` asset URLs together.
+- Version `1.3.4` is in `version.js`, `sw.js`, and the `?v=` asset URLs together.
 - Page text is drawn from `js/hand.js`, a Latin-1 outline subset of Patrick Hand (SIL OFL, `fonts/OFL.txt`). The TTF is for the editor fields.
 - Helper text uses one condensed family. The shared narrow font file is still unspecified, so this app does not claim that conformance.
 - Dev server: `python3 -m http.server 8033` from this folder. Do not deploy without an explicit request.

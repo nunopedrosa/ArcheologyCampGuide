@@ -101,7 +101,7 @@
       page.fields.title = field('seed.mayan.title');
       page.fields.sample = field('seed.mayan.sample');
     } else if (type === 'back') {
-      page.fields = {};
+      page.fields.thanks = field('back.thanks');
     } else if (type === 'morse') {
       page.variant = variant === 'digits' ? 'digits' : 'letters';
       page.fields.title = field(page.variant === 'digits' ? 'seed.morse.title.digits' : 'seed.morse.title.letters');
@@ -287,6 +287,8 @@
         list[list.length - 1].rowId = row.id;
         list[list.length - 1].index = index;
       });
+    } else if (page.type === 'back') {
+      push('thanks', page.fields.thanks, 'label.message');
     } else if (page.type === 'finds') {
       push('title', page.fields.title, 'label.title');
       page.rows.forEach(function (row, index) {
@@ -365,6 +367,23 @@
     return true;
   }
 
+  function ensureBackThanks(booklet) {
+    if (!booklet || !booklet.pages) return false;
+    var changed = false;
+    var i;
+    for (i = 0; i < booklet.pages.length; i++) {
+      var page = booklet.pages[i];
+      if (!page || page.type !== 'back') continue;
+      if (!page.fields) page.fields = {};
+      if (!page.fields.thanks) {
+        page.fields.thanks = field('back.thanks');
+        changed = true;
+      }
+    }
+    if (changed && booklet.revision) booklet.revision += 1;
+    return changed;
+  }
+
   function singleGlyphChart(booklet) {
     if (!booklet || !Array.isArray(booklet.pages)) return false;
     var changed = false;
@@ -425,6 +444,7 @@
     starter: starter,
     ensureColoring: ensureColoring,
     ensureLions: ensureLions,
+    ensureBackThanks: ensureBackThanks,
     singleGlyphChart: singleGlyphChart,
     clone: clone,
     addPage: addPage,

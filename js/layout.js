@@ -429,9 +429,15 @@
     var bars = Math.floor(n / 5);
     var cy = y;
     var i;
-    for (i = 0; i < dots; i++) {
-      sc.items.push({ op: 'circle', cx: x + barW / 2, cy: cy + dotR, r: dotR, fill: 'none', stroke: INK, sw: sw });
-      cy += dotR * 2 + gap;
+    if (dots) {
+      var dotD = dotR * 2;
+      var rowW = dots * dotD + (dots - 1) * gap;
+      var cx = x + (barW - rowW) / 2 + dotR;
+      for (i = 0; i < dots; i++) {
+        sc.items.push({ op: 'circle', cx: cx, cy: cy + dotR, r: dotR, fill: 'none', stroke: INK, sw: sw });
+        cx += dotD + gap;
+      }
+      cy += dotD;
     }
     if (dots && bars) cy += 0.15;
     for (i = 0; i < bars; i++) {
@@ -494,7 +500,7 @@
     });
   }
 
-  function backCover(sc, ctx) {
+  function backCover(sc, page, ctx) {
     var portraitW = W / 2;
     var portraitH = portraitW * Laura.h / Laura.w;
     var portraitY = 5;
@@ -510,12 +516,19 @@
     var sx = (W - sw) / 2;
     sc.items.push({ op: 'image', name: 'sign', x: sx, y: top, w: sw, h: sh });
     var board = Sign.board;
-    paintThanks(sc, ctx.t('back.thanks'), {
+    var box = {
       x: sx + board.x * sw,
       y: top + board.y * sh,
       w: board.w * sw,
       h: board.h * sh
-    });
+    };
+    var thanks = page.fields && page.fields.thanks;
+    var encoding = thanks && thanks.encoding;
+    if (encoding === 'hieroglyphs' || encoding === 'morse') {
+      paintField(sc, thanks, { x: box.x, y: box.y, w: box.w, h: box.h, sign: 4.2, gap: 0.4, unit: 0.55 }, ctx, 'thanks');
+    } else {
+      paintThanks(sc, thanks ? Model.textOf(thanks, ctx.t) : ctx.t('back.thanks'), box);
+    }
   }
 
   function morseBeside(sc, ch, x, baseline, size, unit, width) {
@@ -679,7 +692,7 @@
       paintField(sc, page.fields.title, { x: left, y: 11, w: 78, h: 8, size: 4.4, bold: true }, ctx, 'title');
       mayanChart(sc, page, ctx);
     } else if (page.type === 'back') {
-      backCover(sc, ctx);
+      backCover(sc, page, ctx);
     } else if (page.type === 'morse' && page.variant !== 'digits') {
       paintField(sc, page.fields.title, { x: left, y: 12, w: 78, h: 8, size: 4.6, bold: true }, ctx, 'title');
       prose(sc, t('chart.morse'), { x: left, y: 23, w: wide, h: 8, size: 2.5 });

@@ -7,7 +7,7 @@
   var Backup = window.CampBackup;
   var Catalog = window.CampCatalog;
   var Impose = window.CampImpose;
-  var VERSION = window.APP_VERSION || '1.3.2';
+  var VERSION = window.APP_VERSION || '1.3.4';
   var BOOKLET_KEY = 'acg.booklet.v1';
   var PREFS_KEY = 'acg.prefs.v1';
 
@@ -90,7 +90,7 @@
     var checked = stored && stored.pages ? Backup.validate({ app: Backup.APP, schema: Backup.SCHEMA, booklet: stored }) : null;
     state.booklet = checked && checked.ok ? stored : Model.starter();
     if (!state.booklet.revision) state.booklet.revision = 1;
-    if (Model.singleGlyphChart(state.booklet) || Model.ensureColoring(state.booklet) || Model.ensureLions(state.booklet)) saveBooklet();
+    if (Model.singleGlyphChart(state.booklet) || Model.ensureColoring(state.booklet) || Model.ensureLions(state.booklet) || Model.ensureBackThanks(state.booklet)) saveBooklet();
     state.selectedId = state.booklet.pages[0] ? state.booklet.pages[0].id : null;
     if (!(checked && checked.ok)) saveBooklet();
   }
@@ -395,7 +395,7 @@
     var host = document.getElementById('fields');
     host.innerHTML = '';
     if (!page) return;
-    var multiline = { tagline: 1, body: 1, hint: 1, n1: 1, n2: 1, n3: 1, r1: 1, r2: 1, r3: 1, r4: 1 };
+    var multiline = { tagline: 1, body: 1, hint: 1, thanks: 1, n1: 1, n2: 1, n3: 1, r1: 1, r2: 1, r3: 1, r4: 1 };
     Model.fieldList(page).forEach(function (entry, index) {
       var box = el('div', { class: 'field' });
       var id = 'field-' + index;
@@ -895,6 +895,7 @@
     var stored = readJSON(BOOKLET_KEY);
     if (stored && stored.pages) {
       state.booklet = stored;
+      if (Model.ensureBackThanks(state.booklet)) saveBooklet();
       state.undo = [];
       state.selectedId = state.booklet.pages[0] ? state.booklet.pages[0].id : null;
       state.fieldStamp = '';
@@ -919,6 +920,7 @@
     Model.singleGlyphChart(nextBook);
     Model.ensureColoring(nextBook);
     Model.ensureLions(nextBook);
+    Model.ensureBackThanks(nextBook);
     var nextPrefs = {
       language: state.prefs.language,
       collapsed: state.prefs.collapsed,

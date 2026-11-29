@@ -6,7 +6,7 @@ var root = path.join(__dirname, '..');
 function read(name) { return fs.readFileSync(path.join(root, name), 'utf8'); }
 
 var version = read('version.js').match(/APP_VERSION = '([^']+)'/)[1];
-assert.strictEqual(version, '1.3.2');
+assert.strictEqual(version, '1.3.4');
 assert.ok(read('sw.js').indexOf("var VERSION = '" + version + "'") !== -1);
 assert.ok(read('index.html').indexOf('app.css?v=' + version) !== -1);
 assert.ok(read('index.html').indexOf('js/app.js?v=' + version) !== -1);

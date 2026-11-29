@@ -135,7 +135,13 @@ assert.ok(romanScene.items.some(function (item) { return (item.op === 'text' || 
 assert.ok(!romanScene.issues.length);
 var mayanScene = Layout.pageScene(pageOf(book, 'mayan'), { t: tFor('en'), forPrint: true, index: 14, paper: 'white' });
 assert.ok(mayanScene.items.some(function (item) { return item.op === 'image' && item.name === 'mayan'; }));
-assert.strictEqual(mayanScene.items.filter(function (item) { return item.op === 'circle' && item.r < 2; }).length, 4);
+var mayanDots = mayanScene.items.filter(function (item) { return item.op === 'circle' && item.r < 2; });
+assert.strictEqual(mayanDots.length, 4);
+mayanDots.forEach(function (item) {
+  assert.ok(Math.abs(item.cy - mayanDots[0].cy) < 0.01);
+});
+var mayanXs = mayanDots.map(function (item) { return item.cx; }).sort(function (a, b) { return a - b; });
+assert.ok(mayanXs[3] - mayanXs[0] > mayanDots[0].r * 4);
 assert.strictEqual(mayanScene.items.filter(function (item) { return item.op === 'rect' && item.fill === 'none' && item.w > 4 && item.w < 20; }).length, 2);
 assert.ok(!mayanScene.issues.length);
 var zeroPage = Model.makePage('mayan');
@@ -367,7 +373,14 @@ function thanksInside(lang, phrase) {
   });
 }
 thanksInside('en', 'Thank you for coming to my party!');
-thanksInside('pt', 'Obrigado por terem vindo!');
+thanksInside('pt', 'Obrigada por terem vindo!');
+var savedBack = Model.starter();
+var oldBack = pageOf(savedBack, 'back');
+delete oldBack.fields.thanks;
+assert.strictEqual(Model.ensureBackThanks(savedBack), true);
+assert.strictEqual(Model.textOf(oldBack.fields.thanks, tFor('pt')), 'Obrigada por terem vindo!');
+assert.strictEqual(Model.fieldList(oldBack)[0].key, 'thanks');
+assert.strictEqual(Model.ensureBackThanks(savedBack), false);
 var markedPdf = Buffer.from(Pdf.scenesToPdf(Pdf.impose(marked), 'Laura')).toString('latin1');
 assert.ok(markedPdf.indexOf('/ImLaura') !== -1);
 assert.ok(markedPdf.indexOf('/SMask') !== -1);
