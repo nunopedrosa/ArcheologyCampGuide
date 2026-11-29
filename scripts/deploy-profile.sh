@@ -1,0 +1,55 @@
+# App-owned publication contract; common engine: BaseCentral deploy 1.0.0.
+# Checkout on the host: /home/basecentral/ArcheologyCampGuide
+# Public site: https://camp.basecentral.link  ($HOME/camp.basecentral.link)
+APP_ID=archeology-camp-guide
+SOURCE_SUBDIR=.
+DEFAULT_DESTINATION="${DEPLOY_SITE:-$HOME/camp.basecentral.link}"
+DEPLOY_URL=https://camp.basecentral.link
+PUBLIC_FILES=$(cat <<'PUBLIC_FILES'
+app.css
+fonts/OFL.txt
+fonts/PatrickHand-Regular.ttf
+icons/icon-180.png
+icons/icon-192.png
+icons/icon-512.png
+icons/icon.svg
+images/Baal_direito.png
+images/Belzoni_sign.png
+images/RomanNumerals.png
+images/court-of-lions.png
+images/court_of_lions_detail.png
+images/cover.jpg
+images/hieroglyph-chart.png
+images/laura.png
+images/mayan_numerals.png
+images/necklace.png
+index.html
+js/app.js
+js/backup.js
+js/baal.js
+js/catalog.js
+js/chart.js
+js/codes.js
+js/colar.js
+js/cover.js
+js/glyphs.js
+js/hand.js
+js/impose.js
+js/laura.js
+js/layout.js
+js/lions-detail.js
+js/lions.js
+js/mayan.js
+js/maze.js
+js/model.js
+js/pdf.js
+js/roman.js
+js/sign.js
+manifest.webmanifest
+shared-chevron.svg
+shared-controls.css
+shared-icons.svg
+sw.js
+version.js
+PUBLIC_FILES
+)

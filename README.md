@@ -16,6 +16,18 @@ Open `http://127.0.0.1:8033/`. Installation and offline use need that site, not 
 
 Booklet PDF makes double-sided A4 sheets. Flip on the long edge, cut the gap between the halves, fold each half, and tuck the lower half inside the upper half. Later sheets tuck inside earlier ones.
 
+## Deploy
+
+On the Dreamhost shell, from the checkout at `/home/basecentral/ArcheologyCampGuide`:
+
+```bash
+bash scripts/deploy.sh --dry-run
+bash scripts/deploy.sh
+bash scripts/deploy.sh --verify
+```
+
+The default destination is `$HOME/camp.basecentral.link`, which serves https://camp.basecentral.link. The checkout stays outside that directory. Publication copies the allowlist in `scripts/deploy-profile.sh` and leaves unrelated files, including an existing `.htaccess`, in place.
+
 ## Checks
 
 ```bash

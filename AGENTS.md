@@ -57,8 +57,9 @@ A new maze is a seeded pyramid. Sizes are 9×10, 18×20 (about 4× paths), or 27
 - Page text is drawn from `js/hand.js`, a Latin-1 outline subset of Patrick Hand (SIL OFL, `fonts/OFL.txt`). The TTF is for the editor fields.
 - Helper text uses one condensed family. The shared narrow font file is still unspecified, so this app does not claim that conformance.
 - Dev server: `python3 -m http.server 8033` from this folder. Do not deploy without an explicit request.
+- Host: https://camp.basecentral.link on Dreamhost. The checkout is `/home/basecentral/ArcheologyCampGuide`. `bash scripts/deploy.sh` publishes the allowlist in `scripts/deploy-profile.sh` into `$HOME/camp.basecentral.link`.
 - `npm test` runs the node checks. iPhone 6 hardware is not claimed from those checks.
 
 ## Checks
 
-`node tests/logic.cjs` covers codes, mazes, seeds, imposition for 8 and 16 pages, starter fit in both languages, overflow, backup, and a real PDF header. `node tests/version.cjs` checks the version string and that service-worker assets exist.
+`node tests/logic.cjs` covers codes, mazes, seeds, imposition for 8 and 16 pages, starter fit in both languages, overflow, backup, and a real PDF header. `node tests/version.cjs` checks the version string, that service-worker assets exist, and that the deploy allowlist includes them.

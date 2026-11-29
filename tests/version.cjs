@@ -22,4 +22,23 @@ assets.forEach(function (asset) {
   assert.ok(fs.existsSync(path.join(root, file)), file);
 });
 
-console.log('version ok', version, assets.length, 'assets');
+var profile = read('scripts/deploy-profile.sh');
+var marker = "<<'PUBLIC_FILES'\n";
+var start = profile.indexOf(marker);
+assert.ok(start !== -1);
+var listed = profile.slice(start + marker.length).split('\nPUBLIC_FILES')[0].split('\n').filter(Boolean);
+var required = ['sw.js', 'shared-icons.svg', 'fonts/OFL.txt'];
+assets.forEach(function (asset) {
+  if (asset === './') return;
+  required.push(asset.replace(/^\.\//, '').split('?')[0]);
+});
+required.forEach(function (file) {
+  assert.ok(listed.indexOf(file) !== -1, 'deploy profile missing ' + file);
+  assert.ok(fs.existsSync(path.join(root, file)), file);
+});
+assert.ok(profile.indexOf('https://camp.basecentral.link') !== -1);
+assert.ok(profile.indexOf('$HOME/camp.basecentral.link') !== -1);
+assert.ok(read('scripts/deploy.sh').indexOf('deploy-profile.sh') !== -1);
+assert.ok(read('scripts/deploy-core.sh').indexOf('BaseCentral deploy 1.0.0') !== -1);
+
+console.log('version ok', version, assets.length, 'assets', listed.length, 'public files');
