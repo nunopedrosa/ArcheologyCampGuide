@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a4a78">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Camp Guide">
+  <title>Archaeology Camp Guide</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="shared-controls.css?v=1.3.2">
+  <link rel="stylesheet" href="app.css?v=1.3.2">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <h1 id="brand-title">Archaeology Camp Guide</h1>
+      <p id="brand-tag">A pocket field book for the dig.</p>
+    </div>
+    <div class="corner">
+      <button type="button" id="open-settings" class="pwa-control pwa-control-secondary pwa-icon-control" aria-label="Settings"></button>
+      <select id="language" class="pwa-control" aria-label="Language, English"></select>
+    </div>
+    <div class="tools">
+      <div class="pwa-actions">
+        <button type="button" id="show-words" class="pwa-control pwa-control-secondary" aria-pressed="false">Show words</button>
+        <button type="button" id="open-bench" class="pwa-control pwa-control-secondary">Code bench</button>
+        <button type="button" id="make-pdf" class="pwa-control pwa-control-primary">Booklet PDF</button>
+        <button type="button" id="undo" class="pwa-control pwa-control-secondary" disabled>Undo</button>
+      </div>
+    </div>
+  </header>
+  <p id="status" class="status" role="status"></p>
+  <p id="error" class="warn" role="alert" hidden></p>
+  <div id="remote" class="banner" hidden></div>
+  <ul id="issues"></ul>
+  <main class="workspace">
+    <section class="card" id="pages-card"></section>
+    <section class="card" id="editor-card"></section>
+  </main>
+
+  <div id="settings-back" class="panel-back" hidden></div>
+  <div id="settings" class="panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="panel-head">
+      <h2 id="settings-title">Settings</h2>
+      <button type="button" id="close-settings" class="pwa-control pwa-control-quiet pwa-icon-control" aria-label="Close"></button>
+    </div>
+    <div class="panel-body">
+      <section>
+        <h3 id="set-lang-h">Language</h3>
+        <select id="settings-language" class="pwa-control" aria-label="Language, English"></select>
+        <p id="set-lang-help" class="helper"></p>
+      </section>
+      <section>
+        <h3 id="set-pages-h">Pages</h3>
+        <label for="corner-laura"><input id="corner-laura" type="checkbox"> <span id="corner-laura-label">Laura in the corner</span></label>
+        <p id="set-corner-help" class="helper"></p>
+      </section>
+      <section>
+        <h3 id="set-data-h">Data and backups</h3>
+        <p id="set-data-help" class="helper"></p>
+        <p id="backup-state"></p>
+        <div class="pwa-actions">
+          <button type="button" id="export-backup" class="pwa-control pwa-control-secondary">Export backup</button>
+          <button type="button" id="import-backup" class="pwa-control pwa-control-secondary">Import backup</button>
+        </div>
+        <input id="import-file" class="vh" type="file" accept="application/json,.json">
+      </section>
+      <section>
+        <h3 id="set-install-h">Installation and offline help</h3>
+        <p id="set-install-help" class="helper"></p>
+        <button type="button" id="install-app" class="pwa-control pwa-control-primary" hidden>Install</button>
+      </section>
+      <section>
+        <h3 id="set-update-h">Updates</h3>
+        <p id="update-msg" class="helper"></p>
+        <div class="pwa-actions">
+          <button type="button" id="check-updates" class="pwa-control pwa-control-secondary">Check for updates</button>
+          <button type="button" id="update-app" class="pwa-control pwa-control-primary" hidden>Update app</button>
+        </div>
+      </section>
+      <section>
+        <h3 id="set-help-h">Help and privacy</h3>
+        <p id="help-what"></p>
+        <p id="help-codes"></p>
+        <p id="help-fold"></p>
+        <p id="help-privacy"></p>
+        <p id="diag-intro" class="helper"></p>
+        <button type="button" id="copy-diag" class="pwa-control pwa-control-secondary">Copy diagnostics</button>
+        <textarea id="diag-box" class="diag" hidden readonly></textarea>
+      </section>
+      <p id="version-line" class="version">Installed version 1.3.2</p>
+    </div>
+  </div>
+
+  <div id="bench-back" class="panel-back" hidden></div>
+  <div id="bench" class="panel" role="dialog" aria-modal="true" aria-labelledby="bench-title" hidden>
+    <div class="panel-head">
+      <h2 id="bench-title">Code bench</h2>
+      <button type="button" id="close-bench" class="pwa-control pwa-control-quiet pwa-icon-control" aria-label="Close"></button>
+    </div>
+    <div class="panel-body">
+      <p id="bench-help" class="helper"></p>
+      <label id="bench-code-label" for="bench-code">Print as</label>
+      <select id="bench-code" class="pwa-control"></select>
+      <textarea id="bench-text" maxlength="500"></textarea>
+      <div class="sheet-wrap"><div class="sheet" id="bench-preview"></div></div>
+      <p id="bench-read-label"></p>
+      <p id="bench-read"></p>
+      <p id="bench-warn" class="warn"></p>
+      <button type="button" id="bench-apply" class="pwa-control pwa-control-primary">Use in selected field</button>
+      <p id="bench-apply-help" class="helper"></p>
+    </div>
+  </div>
+
+  <div id="confirm-back" class="panel-back" hidden></div>
+  <div id="confirm" class="panel" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="panel-head"><h2 id="confirm-title"></h2></div>
+    <div class="panel-body">
+      <p id="confirm-body"></p>
+      <div class="pwa-actions">
+        <button type="button" id="confirm-cancel" class="pwa-control pwa-control-secondary">Cancel</button>
+        <button type="button" id="confirm-ok" class="pwa-control pwa-control-danger">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="import-back" class="panel-back" hidden></div>
+  <div id="import-panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="import-title" hidden>
+    <div class="panel-head"><h2 id="import-title">Import backup</h2></div>
+    <div class="panel-body">
+      <p id="import-count"></p>
+      <label for="restore-prefs"><input id="restore-prefs" type="checkbox" checked> <span id="restore-prefs-label">Restore preferences</span></label>
+      <p id="import-prefs-help" class="helper"></p>
+      <ul id="import-changes"></ul>
+      <div class="pwa-actions">
+        <button type="button" id="import-cancel" class="pwa-control pwa-control-secondary">Cancel</button>
+        <button type="button" id="import-replace" class="pwa-control pwa-control-danger">Replace booklet</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="version.js?v=1.3.2"></script>
+  <script src="js/catalog.js?v=1.3.2"></script>
+  <script src="js/codes.js?v=1.3.2"></script>
+  <script src="js/glyphs.js?v=1.3.2"></script>
+  <script src="js/chart.js?v=1.3.2"></script>
+  <script src="js/cover.js?v=1.3.2"></script>
+  <script src="js/colar.js?v=1.3.2"></script>
+  <script src="js/lions.js?v=1.3.2"></script>
+  <script src="js/baal.js?v=1.3.2"></script>
+  <script src="js/lions-detail.js?v=1.3.2"></script>
+  <script src="js/roman.js?v=1.3.2"></script>
+  <script src="js/mayan.js?v=1.3.2"></script>
+  <script src="js/sign.js?v=1.3.2"></script>
+  <script src="js/laura.js?v=1.3.2"></script>
+  <script src="js/hand.js?v=1.3.2"></script>
+  <script src="js/maze.js?v=1.3.2"></script>
+  <script src="js/model.js?v=1.3.2"></script>
+  <script src="js/impose.js?v=1.3.2"></script>
+  <script src="js/layout.js?v=1.3.2"></script>
+  <script src="js/pdf.js?v=1.3.2"></script>
+  <script src="js/backup.js?v=1.3.2"></script>
+  <script src="js/app.js?v=1.3.2"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "archeology-camp-guide",
+  "private": true,
+  "scripts": {
+    "test": "node tests/logic.cjs && node tests/version.cjs"
+  }
+}
