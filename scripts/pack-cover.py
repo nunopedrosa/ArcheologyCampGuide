@@ -1,62 +1,37 @@
 #!/usr/bin/env python3
-"""Pack images/cover.jpg into js/cover.js as a baseline JPEG."""
+"""Pack images/cover.png into js/cover.js. The PNG is left as it is."""
 import base64
-import struct
-from io import BytesIO
+import zlib
 from pathlib import Path
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / 'images' / 'cover.jpg'
+SRC = ROOT / 'images' / 'cover.png'
 JS = ROOT / 'js' / 'cover.js'
 
 
-def baseline_jpeg(path):
-    data = path.read_bytes()
-    if b'\xff\xc2' not in data[:80]:
-        return data
-    image = Image.open(path).convert('RGB')
-    out = BytesIO()
-    image.save(out, 'JPEG', quality=82, optimize=True, progressive=False)
-    packed = out.getvalue()
-    path.write_bytes(packed)
-    return packed
-
-
-def size_of(data):
-    i = 2
-    while i < len(data) - 8:
-        if data[i] != 0xFF:
-            i += 1
-            continue
-        marker = data[i + 1]
-        if marker in (0xC0, 0xC1, 0xC2):
-            height, width = struct.unpack('>HH', data[i + 5:i + 9])
-            if marker != 0xC0:
-                raise SystemExit('cover jpeg must be baseline')
-            return width, height
-        if marker in (0xD8, 0xD9, 0x01) or 0xD0 <= marker <= 0xD7:
-            i += 2
-            continue
-        seglen = struct.unpack('>H', data[i + 2:i + 4])[0]
-        i += 2 + seglen
-    raise SystemExit('cover jpeg has no size')
-
-
 def main():
-    data = baseline_jpeg(SRC)
-    width, height = size_of(data)
-    bits = base64.b64encode(data).decode('ascii')
+    image = Image.open(SRC).convert('RGBA')
+    raw = image.tobytes()
+    width, height = image.size
+    rgb = bytearray(width * height * 3)
+    alpha = bytearray(width * height)
+    for index in range(width * height):
+        src = index * 4
+        rgb[index * 3:index * 3 + 3] = raw[src:src + 3]
+        alpha[index] = raw[src + 3]
+    rgb_b64 = base64.b64encode(zlib.compress(bytes(rgb), 9)).decode('ascii')
+    mask_b64 = base64.b64encode(zlib.compress(bytes(alpha), 9)).decode('ascii')
     JS.write_text(
-        "\n".join([
+        '\n'.join([
             '/* Cover picture. Regenerate with python3 scripts/pack-cover.py */',
             '(function (root, factory) {',
             '  var api = factory();',
             "  if (typeof module === 'object' && module.exports) module.exports = api;",
             '  root.CampCover = api;',
             "}(typeof window !== 'undefined' ? window : global, function () {",
-            "  return { w: %d, h: %d, jpg: '%s' };" % (width, height, bits),
+            "  return { w: %d, h: %d, rgb: '%s', mask: '%s' };" % (width, height, rgb_b64, mask_b64),
             '}));',
             ''
         ]),

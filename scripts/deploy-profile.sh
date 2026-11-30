@@ -18,7 +18,7 @@ images/Belzoni_sign.png
 images/RomanNumerals.png
 images/court-of-lions.png
 images/court_of_lions_detail.png
-images/cover.jpg
+images/cover.png
 images/hieroglyph-chart.png
 images/laura.png
 images/mayan_numerals.png

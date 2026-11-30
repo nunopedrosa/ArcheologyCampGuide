@@ -7,7 +7,7 @@
   var Backup = window.CampBackup;
   var Catalog = window.CampCatalog;
   var Impose = window.CampImpose;
-  var VERSION = window.APP_VERSION || '1.3.4';
+  var VERSION = window.APP_VERSION || '1.3.7';
   var BOOKLET_KEY = 'acg.booklet.v1';
   var PREFS_KEY = 'acg.prefs.v1';
 

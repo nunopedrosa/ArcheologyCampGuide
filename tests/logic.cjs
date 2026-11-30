@@ -278,6 +278,25 @@ sandSheets.forEach(function (sheet) {
 });
 assert.strictEqual(sandPages, 16);
 var sheets = Pdf.impose(scenes);
+scenes.forEach(function (scene) {
+  var edge = scene.items[0];
+  assert.strictEqual(edge.op, 'rect');
+  assert.strictEqual(edge.w, 105);
+  assert.strictEqual(edge.h, 148);
+  assert.ok(!edge.stroke, 'page outline');
+});
+var shortBook = { paper: 'white', pages: [Model.makePage('rules')] };
+var shortSheets = Pdf.impose(Layout.bookletScenes(shortBook, { t: tFor('en') }));
+var barePages = 0;
+shortSheets.forEach(function (sheet) {
+  sheet.items.forEach(function (item) {
+    if (item.op === 'rect' && item.w === 105 && item.h === 148) {
+      barePages += 1;
+      assert.ok(!item.stroke, 'blank outline');
+    }
+  });
+});
+assert.strictEqual(barePages, 8);
 assert.strictEqual(sheets.length, 4);
 assert.strictEqual(sheets[0].w, 210);
 assert.strictEqual(sheets[0].h, 297);
@@ -403,7 +422,8 @@ assert.ok(pdf.indexOf('/ImChart Do') !== -1);
 assert.ok(imageRefs['/ImCover']);
 assert.notStrictEqual(imageRefs['/ImCover'], imageRefs['/ImChart']);
 var coverPdf = pdf.match(new RegExp(imageRefs['/ImCover'] + ' 0 obj\\n<<([^>]+)>>'));
-assert.ok(coverPdf[1].indexOf('/DCTDecode') !== -1);
+assert.ok(coverPdf[1].indexOf('/FlateDecode') !== -1);
+assert.ok(coverPdf[1].indexOf('/SMask') !== -1);
 var coverScene = Layout.pageScene(Model.starter().pages[0], { t: tFor('en'), forPrint: true, index: 0, paper: 'white' });
 var coverImage = null;
 coverScene.items.forEach(function (item) {

@@ -31,7 +31,7 @@
   };
 
   function blankA6(fill, corner) {
-    var items = [{ op: 'rect', x: 0, y: 0, w: Impose.A6W, h: Impose.A6H, fill: fill || '#ffffff', stroke: '#24180f', sw: 0.3 }];
+    var items = [{ op: 'rect', x: 0, y: 0, w: Impose.A6W, h: Impose.A6H, fill: fill || '#ffffff' }];
     if (corner) items.push(corner);
     return { w: Impose.A6W, h: Impose.A6H, items: items };
   }
@@ -359,10 +359,7 @@
   }
 
   function coverObject(add) {
-    var jpg = b64(Cover.jpg);
-    return add('<< /Type /XObject /Subtype /Image /Width ' + Cover.w + ' /Height ' + Cover.h +
-      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length +
-      ' >>\nstream\n' + jpg + '\nendstream');
+    return rgbaObject(add, Cover);
   }
 
   function sheetObject(add) {

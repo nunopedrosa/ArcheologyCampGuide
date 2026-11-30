@@ -320,7 +320,7 @@
   }
 
   function frame(sc, index, fill, bare) {
-    sc.items.push({ op: 'rect', x: 0, y: 0, w: W, h: H, fill: fill, stroke: INK, sw: 0.45 });
+    sc.items.push({ op: 'rect', x: 0, y: 0, w: W, h: H, fill: fill });
     if (bare) return;
     if (index != null) {
       var label = String(index + 1);
@@ -825,7 +825,7 @@
         sheet: 'images/hieroglyph-chart.png',
         colar: 'images/necklace.png',
         lions: 'images/court-of-lions.png',
-        cover: 'images/cover.jpg',
+        cover: 'images/cover.png',
         baal: 'images/Baal_direito.png',
         fountain: 'images/court_of_lions_detail.png',
         roman: 'images/RomanNumerals.png',
