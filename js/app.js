@@ -7,7 +7,7 @@
   var Backup = window.CampBackup;
   var Catalog = window.CampCatalog;
   var Impose = window.CampImpose;
-  var VERSION = window.APP_VERSION || '1.3.8';
+  var VERSION = window.APP_VERSION || '1.3.9';
   var BOOKLET_KEY = 'acg.booklet.v1';
   var PREFS_KEY = 'acg.prefs.v1';
 
@@ -399,7 +399,7 @@
     Model.fieldList(page).forEach(function (entry, index) {
       var box = el('div', { class: 'field' });
       var id = 'field-' + index;
-      var long = !!multiline[entry.key] || entry.key.indexOf(':item') !== -1 || entry.key.indexOf(':note') !== -1 || entry.key.indexOf(':rule') !== -1 || entry.key === 'body';
+      var long = !!multiline[entry.key] || entry.key.indexOf(':item') !== -1 || entry.key.indexOf(':rule') !== -1 || entry.key === 'body';
       var control;
       if (long) {
         control = el('textarea', { id: id, maxlength: '500', 'data-key': entry.key });

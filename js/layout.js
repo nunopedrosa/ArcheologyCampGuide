@@ -96,7 +96,7 @@
     var overflow = wrapped.overflow || used > slot.h + 0.25;
     wrapped.lines.forEach(function (line, i) {
       var y = slot.y + slot.size * 0.82 + i * slot.size * leading;
-      if (y > slot.y + slot.h + slot.size) return;
+      if (y > slot.y + slot.h + 0.4) return;
       var x = slot.x;
       if (slot.align === 'center') x = slot.x + Math.max(0, (slot.w - measure(line, slot.size, font, bold)) / 2);
       if (font === 'hand') sc.items.push({ op: 'hand', x: x, y: y, size: slot.size, text: line, fill: slot.fill || INK });
@@ -736,18 +736,20 @@
     } else if (page.type === 'fieldNotes') {
       paintField(sc, page.fields.title, { x: left, y: 12, w: 78, h: 9, size: 4.6, bold: true, font: 'hand' }, ctx, 'title');
       var noteTop = 26;
-      var noteStep = 18;
-      var noteH = 16;
+      var noteStep = 8;
+      var noteH = 5;
       var notes = page.rows || [];
       notes.forEach(function (row, i) {
-        paintField(sc, row.note, { x: left, y: noteTop + i * noteStep, w: wide, h: noteH, size: 3.5, font: 'hand', leading: 1.35 }, ctx, 'row:' + row.id + ':note');
+        var y = noteTop + i * noteStep;
+        paintField(sc, row.note, { x: left, y: y, w: wide, h: noteH, size: 3.5, font: 'hand', leading: 1.35 }, ctx, 'row:' + row.id + ':note');
+        sc.items.push({ op: 'rect', x: left, y: y + 4.2, w: wide, h: 0.25, fill: CLAY });
       });
       var notesEnd = notes.length ? noteTop + (notes.length - 1) * noteStep + noteH : noteTop;
       if (notesEnd > 142) sc.issues.push({ field: 'rows', kind: 'overflow' });
-      var lineY = notesEnd + 8;
-      while (lineY <= 126) {
+      var lineY = noteTop + notes.length * noteStep + 4.2;
+      while (lineY <= 134) {
         sc.items.push({ op: 'rect', x: left, y: lineY, w: wide, h: 0.25, fill: CLAY });
-        lineY += 8;
+        lineY += noteStep;
       }
     } else if (page.type === 'tasks' || page.type === 'checklist') {
       paintField(sc, page.fields.title, { x: left, y: 12, w: 78, h: 9, size: 4.6, bold: true }, ctx, 'title');

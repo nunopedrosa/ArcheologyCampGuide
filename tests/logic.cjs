@@ -478,10 +478,21 @@ assert.strictEqual(rulesPage.rows.length, 4);
 assert.ok(!notesPage.fields.n1);
 assert.ok(!rulesPage.fields.r1);
 var notesScene = Layout.pageScene(notesPage, { t: tFor('en'), forPrint: true, index: 7, paper: 'white' });
+assert.ok(!notesScene.issues.length);
 var noteRules = notesScene.items.filter(function (item) {
   return item.op === 'rect' && item.h === 0.25 && item.w >= 80;
 }).map(function (item) { return item.y; });
-assert.deepStrictEqual(noteRules, [86, 94, 102, 110, 118, 126]);
+assert.ok(Math.abs(noteRules[0] - 30.2) < 0.05);
+assert.ok(noteRules.length > 3);
+noteRules.forEach(function (y, i) {
+  if (i) assert.ok(Math.abs(y - noteRules[i - 1] - 8) < 0.05);
+});
+var wrappedNote = Model.makePage('fieldNotes');
+Model.setText(wrappedNote.rows[0].note, 'This note is deliberately long enough to wrap onto a second line of the field page.');
+var wrappedScene = Layout.pageScene(wrappedNote, { t: tFor('en'), forPrint: true, index: 7, paper: 'white' });
+assert.ok(wrappedScene.issues.some(function (issue) {
+  return issue.kind === 'overflow' && issue.field.indexOf(':note') !== -1;
+}));
 var oldNotes = {
   id: 'old-notes',
   type: 'fieldNotes',
@@ -518,9 +529,12 @@ assert.strictEqual(Model.addRow(fullRules).ok, true);
 var fiveRules = Layout.pageScene(fullRules, { t: tFor('en'), forPrint: true, index: 1, paper: 'white' });
 assert.ok(fiveRules.issues.some(function (issue) { return issue.kind === 'overflow' && issue.field === 'rows'; }));
 var fullNotes = Model.makePage('fieldNotes');
-while (fullNotes.rows.length < 7) Model.addRow(fullNotes);
-var sevenNotes = Layout.pageScene(fullNotes, { t: tFor('en'), forPrint: true, index: 7, paper: 'white' });
-assert.ok(sevenNotes.issues.some(function (issue) { return issue.kind === 'overflow' && issue.field === 'rows'; }));
+while (fullNotes.rows.length < 14) Model.addRow(fullNotes);
+var fourteenNotes = Layout.pageScene(fullNotes, { t: tFor('en'), forPrint: true, index: 7, paper: 'white' });
+assert.ok(!fourteenNotes.issues.some(function (issue) { return issue.field === 'rows'; }));
+Model.addRow(fullNotes);
+var fifteenNotes = Layout.pageScene(fullNotes, { t: tFor('en'), forPrint: true, index: 7, paper: 'white' });
+assert.ok(fifteenNotes.issues.some(function (issue) { return issue.kind === 'overflow' && issue.field === 'rows'; }));
 var capped = Model.makePage('fieldNotes');
 while (capped.rows.length < Model.LIMITS.rows) Model.addRow(capped);
 assert.strictEqual(Model.addRow(capped).ok, false);

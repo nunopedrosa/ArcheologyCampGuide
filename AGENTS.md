@@ -13,7 +13,7 @@ The repository folder stays `ArcheologyCampGuide`. English says Archaeology. Por
 ## Booklet
 
 - Page types: cover, hieroglyph chart, Roman numerals, Mayan numerals, Morse chart (letters, digits), secret message, pyramid maze, field notes, task list, kit checklist, finds log, necklace colouring, Baal drawing, fountain lions drawing, Court of the Lions colouring, site rules, back cover.
-- Field notes start with three notes, and site rules start with four rules. Both use Add line, up to 20, the same as the task list, kit checklist, and finds log. A saved field-notes page that still has `n1`, `n2`, and `n3`, or a rules page that still has `r1` to `r4`, moves those fields into the line list. Field notes keep the blank writing lines in the space under the notes. A line that runs past the page blocks the PDF.
+- Field notes start with three notes, and site rules start with four rules. Both use Add line, up to 20, the same as the task list, kit checklist, and finds log. A saved field-notes page that still has `n1`, `n2`, and `n3`, or a rules page that still has `r1` to `r4`, moves those fields into the line list. Each field note is one line. A note that wraps onto a second line blocks the PDF. Field notes keep the blank writing lines in the space under the notes. A line that runs past the page blocks the PDF.
 - The starter book has 16 pages, in this order: cover, site rules, task list, kit checklist, secret message, two pyramid mazes, field notes, finds log, necklace, Baal, fountain lions, hieroglyph chart, Roman numerals, Mayan numerals, back cover. Morse charts and the Court of the Lions colouring stay in Add page. Export pads with blank pages to a multiple of 8. Blanks are not editable pages.
 - The cover prints `images/cover.png` on the page. The ground is transparent, so the page colour shows around the picture. The title, date, and tagline sit in the top quarter, where the picture leaves the sky clear.
 - Booklet pictures live in `images/`. Letter pictures live in `images/hieroglyphs/`.
@@ -54,7 +54,7 @@ A new maze is a seeded pyramid. Sizes are 9×10, 18×20 (about 4× paths), or 27
 
 - English and European Portuguese. Settings gear, then the flag language select. Same select in Settings.
 - Safari 12 syntax only. No optional chaining, nullish coalescing, `replaceAll`, `Object.fromEntries`, `Array.prototype.at`, or `File.text()`.
-- Version `1.3.8` is in `version.js`, `sw.js`, and the `?v=` asset URLs together.
+- Version `1.3.9` is in `version.js`, `sw.js`, and the `?v=` asset URLs together.
 - Page text is drawn from `js/hand.js`, a Latin-1 outline subset of Patrick Hand (SIL OFL, `fonts/OFL.txt`). The TTF is for the editor fields.
 - Helper text uses one condensed family. The shared narrow font file is still unspecified, so this app does not claim that conformance.
 - Dev server: `python3 -m http.server 8033` from this folder. Do not deploy without an explicit request.
