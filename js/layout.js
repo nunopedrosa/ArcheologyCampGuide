@@ -735,12 +735,19 @@
       placePicture(sc, 'lions', Lions.w, Lions.h, 90);
     } else if (page.type === 'fieldNotes') {
       paintField(sc, page.fields.title, { x: left, y: 12, w: 78, h: 9, size: 4.6, bold: true, font: 'hand' }, ctx, 'title');
-      paintField(sc, page.fields.n1, { x: left, y: 26, w: wide, h: 16, size: 3.5, font: 'hand', leading: 1.35 }, ctx, 'n1');
-      paintField(sc, page.fields.n2, { x: left, y: 44, w: wide, h: 16, size: 3.5, font: 'hand', leading: 1.35 }, ctx, 'n2');
-      paintField(sc, page.fields.n3, { x: left, y: 62, w: wide, h: 16, size: 3.5, font: 'hand', leading: 1.35 }, ctx, 'n3');
-      var line;
-      for (line = 0; line < 6; line++) {
-        sc.items.push({ op: 'rect', x: left, y: 86 + line * 8, w: wide, h: 0.25, fill: CLAY });
+      var noteTop = 26;
+      var noteStep = 18;
+      var noteH = 16;
+      var notes = page.rows || [];
+      notes.forEach(function (row, i) {
+        paintField(sc, row.note, { x: left, y: noteTop + i * noteStep, w: wide, h: noteH, size: 3.5, font: 'hand', leading: 1.35 }, ctx, 'row:' + row.id + ':note');
+      });
+      var notesEnd = notes.length ? noteTop + (notes.length - 1) * noteStep + noteH : noteTop;
+      if (notesEnd > 142) sc.issues.push({ field: 'rows', kind: 'overflow' });
+      var lineY = notesEnd + 8;
+      while (lineY <= 126) {
+        sc.items.push({ op: 'rect', x: left, y: lineY, w: wide, h: 0.25, fill: CLAY });
+        lineY += 8;
       }
     } else if (page.type === 'tasks' || page.type === 'checklist') {
       paintField(sc, page.fields.title, { x: left, y: 12, w: 78, h: 9, size: 4.6, bold: true }, ctx, 'title');
@@ -768,11 +775,13 @@
       if (33 + page.rows.length * 28 > 142) sc.issues.push({ field: 'rows', kind: 'overflow' });
     } else if (page.type === 'rules') {
       paintField(sc, page.fields.title, { x: left, y: 12, w: 78, h: 9, size: 4.6, bold: true }, ctx, 'title');
-      ['r1', 'r2', 'r3', 'r4'].forEach(function (key, i) {
+      var rules = page.rows || [];
+      rules.forEach(function (row, i) {
         var slot = { x: left + 5, y: 26 + i * 26, w: wide - 5, h: 22, size: 3.3 };
         sc.items.push({ op: 'circle', cx: left + 1.4, cy: lineMiddle(slot), r: 1.3, fill: CLAY });
-        paintField(sc, page.fields[key], slot, ctx, key);
+        paintField(sc, row.rule, slot, ctx, 'row:' + row.id + ':rule');
       });
+      if (26 + rules.length * 26 > 142) sc.issues.push({ field: 'rows', kind: 'overflow' });
     }
     if (ctx && ctx.corner) {
       var mark = cornerBox();

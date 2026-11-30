@@ -471,6 +471,60 @@ var copy = Model.duplicatePage(moved, moved.pages.length - 1);
 assert.notStrictEqual(copy.page.id, added.page.id);
 assert.deepStrictEqual(copy.page.maze, added.page.maze);
 
+var notesPage = pageOf(book, 'fieldNotes');
+var rulesPage = pageOf(book, 'rules');
+assert.strictEqual(notesPage.rows.length, 3);
+assert.strictEqual(rulesPage.rows.length, 4);
+assert.ok(!notesPage.fields.n1);
+assert.ok(!rulesPage.fields.r1);
+var notesScene = Layout.pageScene(notesPage, { t: tFor('en'), forPrint: true, index: 7, paper: 'white' });
+var noteRules = notesScene.items.filter(function (item) {
+  return item.op === 'rect' && item.h === 0.25 && item.w >= 80;
+}).map(function (item) { return item.y; });
+assert.deepStrictEqual(noteRules, [86, 94, 102, 110, 118, 126]);
+var oldNotes = {
+  id: 'old-notes',
+  type: 'fieldNotes',
+  fields: {
+    title: { seed: 'seed.notes.title', text: null, encoding: 'plain' },
+    n1: { seed: null, text: 'Cave', encoding: 'plain' },
+    n2: { seed: null, text: 'Pot', encoding: 'plain' }
+  },
+  rows: []
+};
+var oldRules = {
+  id: 'old-rules',
+  type: 'rules',
+  fields: {
+    title: { seed: 'seed.rules.title', text: null, encoding: 'plain' },
+    r1: { seed: null, text: 'Stay together', encoding: 'plain' }
+  },
+  rows: []
+};
+var savedLines = { revision: 4, pages: [oldNotes, oldRules] };
+assert.strictEqual(Model.ensureItemRows(savedLines), true);
+assert.strictEqual(savedLines.revision, 5);
+assert.strictEqual(oldNotes.rows.length, 2);
+assert.strictEqual(oldNotes.rows[0].note.text, 'Cave');
+assert.strictEqual(oldRules.rows[0].rule.text, 'Stay together');
+assert.ok(!oldNotes.fields.n1);
+assert.ok(!oldRules.fields.r1);
+assert.strictEqual(Model.ensureItemRows(savedLines), false);
+var addedNote = Model.addRow(notesPage);
+assert.strictEqual(addedNote.ok, true);
+assert.strictEqual(notesPage.rows.length, 4);
+var fullRules = Model.makePage('rules');
+assert.strictEqual(Model.addRow(fullRules).ok, true);
+var fiveRules = Layout.pageScene(fullRules, { t: tFor('en'), forPrint: true, index: 1, paper: 'white' });
+assert.ok(fiveRules.issues.some(function (issue) { return issue.kind === 'overflow' && issue.field === 'rows'; }));
+var fullNotes = Model.makePage('fieldNotes');
+while (fullNotes.rows.length < 7) Model.addRow(fullNotes);
+var sevenNotes = Layout.pageScene(fullNotes, { t: tFor('en'), forPrint: true, index: 7, paper: 'white' });
+assert.ok(sevenNotes.issues.some(function (issue) { return issue.kind === 'overflow' && issue.field === 'rows'; }));
+var capped = Model.makePage('fieldNotes');
+while (capped.rows.length < Model.LIMITS.rows) Model.addRow(capped);
+assert.strictEqual(Model.addRow(capped).ok, false);
+
 assert.ok(Hand.glyphs.A.d.length > 10);
 assert.ok(Hand.glyphs['ç'].w > 0);
 assert.ok(Hand.glyphs['ã'].d.length > 10);

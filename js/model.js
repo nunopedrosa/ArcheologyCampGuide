@@ -81,6 +81,14 @@
     return { id: nid('r'), item: field(seed, 'plain') };
   }
 
+  function noteRow(item) {
+    return { id: nid('r'), note: item };
+  }
+
+  function ruleRow(item) {
+    return { id: nid('r'), rule: item };
+  }
+
   function findsRow() {
     return { id: nid('r'), object: blankField(), place: blankField() };
   }
@@ -116,9 +124,9 @@
       page.maze = Maze.generate(mazeSeed >>> 0, Maze.sizeOf('small').cols, Maze.sizeOf('small').rows);
     } else if (type === 'fieldNotes') {
       page.fields.title = field('seed.notes.title');
-      page.fields.n1 = field('seed.notes.1');
-      page.fields.n2 = field('seed.notes.2');
-      page.fields.n3 = field('seed.notes.3');
+      page.rows.push(noteRow(field('seed.notes.1')));
+      page.rows.push(noteRow(field('seed.notes.2')));
+      page.rows.push(noteRow(field('seed.notes.3')));
     } else if (type === 'tasks') {
       page.fields.title = field('seed.tasks.title');
       var task;
@@ -140,10 +148,10 @@
       page.fields.title = field('seed.lions.title');
     } else if (type === 'rules') {
       page.fields.title = field('seed.rules.title');
-      page.fields.r1 = field('seed.rules.1');
-      page.fields.r2 = field('seed.rules.2');
-      page.fields.r3 = field('seed.rules.3');
-      page.fields.r4 = field('seed.rules.4');
+      page.rows.push(ruleRow(field('seed.rules.1')));
+      page.rows.push(ruleRow(field('seed.rules.2')));
+      page.rows.push(ruleRow(field('seed.rules.3')));
+      page.rows.push(ruleRow(field('seed.rules.4')));
     }
     return page;
   }
@@ -235,9 +243,14 @@
   }
 
   function addRow(page) {
-    if (!page || (page.type !== 'checklist' && page.type !== 'tasks' && page.type !== 'finds')) return { ok: false };
+    if (!page || (page.type !== 'checklist' && page.type !== 'tasks' && page.type !== 'finds' && page.type !== 'fieldNotes' && page.type !== 'rules')) return { ok: false };
+    if (!page.rows) page.rows = [];
     if (page.rows.length >= LIMITS.rows) return { ok: false, error: 'limit.rows' };
-    var row = page.type === 'finds' ? findsRow() : { id: nid('r'), item: blankField() };
+    var row;
+    if (page.type === 'finds') row = findsRow();
+    else if (page.type === 'fieldNotes') row = noteRow(blankField());
+    else if (page.type === 'rules') row = ruleRow(blankField());
+    else row = { id: nid('r'), item: blankField() };
     page.rows.push(row);
     return { ok: true, row: row };
   }
@@ -271,15 +284,18 @@
       push('title', page.fields.title, 'label.title');
     } else if (page.type === 'fieldNotes') {
       push('title', page.fields.title, 'label.title');
-      push('n1', page.fields.n1, 'label.note');
-      push('n2', page.fields.n2, 'label.note');
-      push('n3', page.fields.n3, 'label.note');
+      (page.rows || []).forEach(function (row, index) {
+        push('row:' + row.id + ':note', row.note, 'label.note');
+        list[list.length - 1].rowId = row.id;
+        list[list.length - 1].index = index;
+      });
     } else if (page.type === 'rules') {
       push('title', page.fields.title, 'label.title');
-      push('r1', page.fields.r1, 'label.rule');
-      push('r2', page.fields.r2, 'label.rule');
-      push('r3', page.fields.r3, 'label.rule');
-      push('r4', page.fields.r4, 'label.rule');
+      (page.rows || []).forEach(function (row, index) {
+        push('row:' + row.id + ':rule', row.rule, 'label.rule');
+        list[list.length - 1].rowId = row.id;
+        list[list.length - 1].index = index;
+      });
     } else if (page.type === 'checklist' || page.type === 'tasks') {
       push('title', page.fields.title, 'label.title');
       page.rows.forEach(function (row, index) {
@@ -367,6 +383,35 @@
     return true;
   }
 
+  function ensureItemRows(booklet) {
+    if (!booklet || !booklet.pages) return false;
+    var changed = false;
+    booklet.pages.forEach(function (page) {
+      if (!page || (page.type !== 'fieldNotes' && page.type !== 'rules')) return;
+      if (!page.rows) {
+        page.rows = [];
+        changed = true;
+      }
+      var keys = page.type === 'fieldNotes' ? ['n1', 'n2', 'n3'] : ['r1', 'r2', 'r3', 'r4'];
+      var fixed = [];
+      var i;
+      if (!page.fields) page.fields = {};
+      for (i = 0; i < keys.length; i++) {
+        if (!page.fields[keys[i]]) continue;
+        fixed.push(page.fields[keys[i]]);
+        delete page.fields[keys[i]];
+        changed = true;
+      }
+      if (fixed.length && !page.rows.length) {
+        fixed.forEach(function (item) {
+          page.rows.push(page.type === 'fieldNotes' ? noteRow(item) : ruleRow(item));
+        });
+      }
+    });
+    if (changed && booklet.revision) booklet.revision += 1;
+    return changed;
+  }
+
   function ensureBackThanks(booklet) {
     if (!booklet || !booklet.pages) return false;
     var changed = false;
@@ -444,6 +489,7 @@
     starter: starter,
     ensureColoring: ensureColoring,
     ensureLions: ensureLions,
+    ensureItemRows: ensureItemRows,
     ensureBackThanks: ensureBackThanks,
     singleGlyphChart: singleGlyphChart,
     clone: clone,

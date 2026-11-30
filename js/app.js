@@ -7,7 +7,7 @@
   var Backup = window.CampBackup;
   var Catalog = window.CampCatalog;
   var Impose = window.CampImpose;
-  var VERSION = window.APP_VERSION || '1.3.7';
+  var VERSION = window.APP_VERSION || '1.3.8';
   var BOOKLET_KEY = 'acg.booklet.v1';
   var PREFS_KEY = 'acg.prefs.v1';
 
@@ -90,7 +90,7 @@
     var checked = stored && stored.pages ? Backup.validate({ app: Backup.APP, schema: Backup.SCHEMA, booklet: stored }) : null;
     state.booklet = checked && checked.ok ? stored : Model.starter();
     if (!state.booklet.revision) state.booklet.revision = 1;
-    if (Model.singleGlyphChart(state.booklet) || Model.ensureColoring(state.booklet) || Model.ensureLions(state.booklet) || Model.ensureBackThanks(state.booklet)) saveBooklet();
+    if (Model.singleGlyphChart(state.booklet) || Model.ensureItemRows(state.booklet) || Model.ensureColoring(state.booklet) || Model.ensureLions(state.booklet) || Model.ensureBackThanks(state.booklet)) saveBooklet();
     state.selectedId = state.booklet.pages[0] ? state.booklet.pages[0].id : null;
     if (!(checked && checked.ok)) saveBooklet();
   }
@@ -395,11 +395,11 @@
     var host = document.getElementById('fields');
     host.innerHTML = '';
     if (!page) return;
-    var multiline = { tagline: 1, body: 1, hint: 1, thanks: 1, n1: 1, n2: 1, n3: 1, r1: 1, r2: 1, r3: 1, r4: 1 };
+    var multiline = { tagline: 1, body: 1, hint: 1, thanks: 1 };
     Model.fieldList(page).forEach(function (entry, index) {
       var box = el('div', { class: 'field' });
       var id = 'field-' + index;
-      var long = !!multiline[entry.key] || entry.key.indexOf(':item') !== -1 || entry.key === 'body';
+      var long = !!multiline[entry.key] || entry.key.indexOf(':item') !== -1 || entry.key.indexOf(':note') !== -1 || entry.key.indexOf(':rule') !== -1 || entry.key === 'body';
       var control;
       if (long) {
         control = el('textarea', { id: id, maxlength: '500', 'data-key': entry.key });
@@ -439,7 +439,7 @@
         box.appendChild(codeLabel);
         box.appendChild(select);
       }
-      if (entry.rowId && (entry.key.slice(-5) === ':item' || entry.key.slice(-7) === ':object')) {
+      if (entry.rowId && (entry.key.slice(-5) === ':item' || entry.key.slice(-7) === ':object' || entry.key.slice(-5) === ':note' || entry.key.slice(-5) === ':rule')) {
         box.appendChild(el('button', {
           type: 'button',
           class: 'pwa-control pwa-control-danger',
@@ -448,7 +448,7 @@
       }
       host.appendChild(box);
     });
-    if (page.type === 'checklist' || page.type === 'tasks' || page.type === 'finds') {
+    if (page.type === 'checklist' || page.type === 'tasks' || page.type === 'finds' || page.type === 'fieldNotes' || page.type === 'rules') {
       var add = el('button', { type: 'button', class: 'pwa-control pwa-control-secondary', onclick: function () { onAddRow(page); } }, t('action.addRow'));
       add.disabled = page.rows.length >= Model.LIMITS.rows;
       host.appendChild(add);
@@ -895,7 +895,7 @@
     var stored = readJSON(BOOKLET_KEY);
     if (stored && stored.pages) {
       state.booklet = stored;
-      if (Model.ensureBackThanks(state.booklet)) saveBooklet();
+      if (Model.ensureItemRows(state.booklet) || Model.ensureBackThanks(state.booklet)) saveBooklet();
       state.undo = [];
       state.selectedId = state.booklet.pages[0] ? state.booklet.pages[0].id : null;
       state.fieldStamp = '';
@@ -918,6 +918,7 @@
     var nextBook = item.booklet;
     if (!nextBook.revision) nextBook.revision = 1;
     Model.singleGlyphChart(nextBook);
+    Model.ensureItemRows(nextBook);
     Model.ensureColoring(nextBook);
     Model.ensureLions(nextBook);
     Model.ensureBackThanks(nextBook);
