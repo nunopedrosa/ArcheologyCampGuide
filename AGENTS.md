@@ -41,7 +41,7 @@ The repository folder stays `ArcheologyCampGuide`. English says Archaeology. Por
 
 ## Mazes
 
-A new maze is a seeded pyramid. Sizes are 9×10, 18×20 (about 4× paths), or 27×30 (about 9× paths). The page stores `mazeSize`, the mask, and the walls. An arrow under the entrance marks the start, and a small chest marks the goal. Duplicate keeps that grid. New maze asks first, then replaces the paths and keeps the title and size.
+A new maze is a seeded pyramid. Sizes are 9×10, 18×20 (about 4× paths), or 27×30 (about 9× paths). The page stores `mazeSize`, the mask, and the walls. An arrow under the entrance marks the start, and a small chest marks the goal. Duplicate keeps that grid. New maze asks first, then replaces the paths and keeps the title and size. New mazes, in the header before Undo, replaces every maze at the size already stored on that page and does not ask.
 
 ## Storage and backup
 
@@ -54,7 +54,7 @@ A new maze is a seeded pyramid. Sizes are 9×10, 18×20 (about 4× paths), or 27
 
 - English and European Portuguese. Settings gear, then the flag language select. Same select in Settings.
 - Safari 12 syntax only. No optional chaining, nullish coalescing, `replaceAll`, `Object.fromEntries`, `Array.prototype.at`, or `File.text()`.
-- Version `1.3.9` is in `version.js`, `sw.js`, and the `?v=` asset URLs together.
+- Version `1.3.10` is in `version.js`, `sw.js`, and the `?v=` asset URLs together.
 - Page text is drawn from `js/hand.js`, a Latin-1 outline subset of Patrick Hand (SIL OFL, `fonts/OFL.txt`). The TTF is for the editor fields.
 - Helper text uses one condensed family. The shared narrow font file is still unspecified, so this app does not claim that conformance.
 - Dev server: `python3 -m http.server 8033` from this folder. Do not deploy without an explicit request.

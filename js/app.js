@@ -7,7 +7,7 @@
   var Backup = window.CampBackup;
   var Catalog = window.CampCatalog;
   var Impose = window.CampImpose;
-  var VERSION = window.APP_VERSION || '1.3.9';
+  var VERSION = window.APP_VERSION || '1.3.10';
   var BOOKLET_KEY = 'acg.booklet.v1';
   var PREFS_KEY = 'acg.prefs.v1';
 
@@ -227,6 +227,10 @@
     document.getElementById('show-words').setAttribute('aria-pressed', state.showWords ? 'true' : 'false');
     labelButton('open-bench', t('action.bench'), t('aria.bench'));
     labelButton('make-pdf', t('action.pdf'), t('aria.pdf'), 'print');
+    labelButton('new-mazes', t('action.newMazes'), t('aria.newMazes'));
+    var mazeCount = 0;
+    state.booklet.pages.forEach(function (page) { if (page.type === 'maze') mazeCount += 1; });
+    document.getElementById('new-mazes').disabled = mazeCount === 0;
     labelButton('undo', t('action.undo'), t('aria.undo'));
     document.getElementById('undo').disabled = state.undo.length === 0;
     var settings = document.getElementById('open-settings');
@@ -770,6 +774,16 @@
     changed();
   }
 
+  function onNewMazes() {
+    snapshot();
+    var result = Model.reseedMazes(state.booklet);
+    if (!result.ok) {
+      state.undo.pop();
+      return;
+    }
+    changed();
+  }
+
   function onNewMaze(page) {
     ask(t('confirm.mazeTitle'), t('confirm.mazeBody'), t('action.newMaze'), function () {
       snapshot();
@@ -1091,6 +1105,7 @@
       say(t('bench.applied'));
     });
     document.getElementById('make-pdf').addEventListener('click', makePdf);
+    document.getElementById('new-mazes').addEventListener('click', onNewMazes);
     document.getElementById('undo').addEventListener('click', function () {
       var raw = state.undo.pop();
       if (!raw) return;

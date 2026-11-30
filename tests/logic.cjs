@@ -539,6 +539,26 @@ var capped = Model.makePage('fieldNotes');
 while (capped.rows.length < Model.LIMITS.rows) Model.addRow(capped);
 assert.strictEqual(Model.addRow(capped).ok, false);
 
+var mazeBook = Model.starter();
+var beforeMazes = mazeBook.pages.filter(function (page) { return page.type === 'maze'; });
+assert.strictEqual(beforeMazes.length, 2);
+var beforeWalls = beforeMazes.map(function (page) { return JSON.stringify(page.maze.h); });
+var beforeSizes = beforeMazes.map(function (page) { return Model.mazeSizeOf(page); });
+var beforeTitles = beforeMazes.map(function (page) { return page.fields.title.seed; });
+Model.setMazeSize(beforeMazes[1], 'large');
+var refreshed = Model.reseedMazes(mazeBook);
+assert.strictEqual(refreshed.ok, true);
+assert.strictEqual(refreshed.count, 2);
+assert.strictEqual(Model.mazeSizeOf(beforeMazes[0]), beforeSizes[0]);
+assert.strictEqual(Model.mazeSizeOf(beforeMazes[1]), 'large');
+assert.strictEqual(beforeMazes[1].maze.cols, 18);
+assert.strictEqual(beforeMazes[0].fields.title.seed, beforeTitles[0]);
+assert.strictEqual(beforeMazes[1].fields.title.seed, beforeTitles[1]);
+assert.notStrictEqual(JSON.stringify(beforeMazes[0].maze.h), beforeWalls[0]);
+assert.ok(Maze.valid(beforeMazes[0].maze));
+assert.ok(Maze.valid(beforeMazes[1].maze));
+assert.strictEqual(Model.reseedMazes({ pages: [Model.makePage('cover')] }).ok, false);
+
 assert.ok(Hand.glyphs.A.d.length > 10);
 assert.ok(Hand.glyphs['ç'].w > 0);
 assert.ok(Hand.glyphs['ã'].d.length > 10);

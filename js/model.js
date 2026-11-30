@@ -242,6 +242,20 @@
     return { ok: true };
   }
 
+  function reseedMazes(booklet) {
+    if (!booklet || !booklet.pages) return { ok: false, count: 0 };
+    var count = 0;
+    booklet.pages.forEach(function (page, index) {
+      if (!page || page.type !== 'maze') return;
+      var size = mazeSizeOf(page);
+      var dims = Maze.sizeOf(size);
+      page.mazeSize = size;
+      page.maze = Maze.generate((Date.now() ^ Math.floor(Math.random() * 100000) ^ (index * 997)) >>> 0, dims.cols, dims.rows);
+      count += 1;
+    });
+    return { ok: count > 0, count: count };
+  }
+
   function addRow(page) {
     if (!page || (page.type !== 'checklist' && page.type !== 'tasks' && page.type !== 'finds' && page.type !== 'fieldNotes' && page.type !== 'rules')) return { ok: false };
     if (!page.rows) page.rows = [];
@@ -500,6 +514,7 @@
     mazeSizeOf: mazeSizeOf,
     setMazeSize: setMazeSize,
     reseedMaze: reseedMaze,
+    reseedMazes: reseedMazes,
     addRow: addRow,
     deleteRow: deleteRow,
     fieldList: fieldList,
